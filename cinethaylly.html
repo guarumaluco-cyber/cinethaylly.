@@ -3,233 +3,721 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineThaylly Multiview</title>
+  <title>CineThaylly — Multiview & Cinema</title>
   <style>
-    :root { --bg:#0e1116; --panel:#161b22; --line:#2a323d; --text:#eef2f6; --accent:#e11d48; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
-    header { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:12px 16px; background:var(--panel); border-bottom:1px solid var(--line); }
-    .badge { background:var(--accent); color:#fff; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
-    .bar { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px; background:var(--panel); border-bottom:1px solid var(--line); }
-    input { flex:1; min-width:240px; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:#0b0e13; color:var(--text); }
-    button { padding:10px 14px; border-radius:8px; border:0; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
-    button.sec { background:#26303d; }
-    .layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:16px; padding:16px; }
-    @media (max-width:900px) { .layout { grid-template-columns:1fr; } }
-    .frame-box { position:relative; width:100%; aspect-ratio:16/9; background:#000; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-    iframe, video { width:100%; height:100%; border:0; }
-    .placeholder { height:100%; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center; color:#9aa6b2; }
-    .side { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; }
-    .chat-box { flex:1; min-height:220px; background:#0b0e13; border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; font-size:13px; color:#cbd5e1; }
-    .note { margin:8px 0 0; font-size:13px; color:#9aa6b2; }
+    :root {
+      --bg-main: #0b0d12;
+      --bg-panel: #131722;
+      --bg-card: #1b2030;
+      --border: #2a3145;
+      --accent: #53fc18; /* Verde Kick */
+      --accent-hover: #42d410;
+      --accent-secondary: #8b5cf6;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Topo / Header */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-admin {
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+
+    .badge-viewer {
+      background: rgba(83, 252, 24, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(83, 252, 24, 0.35);
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+
+    .status-dot.online {
+      background: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Botões */
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #091105;
+    }
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: #4b5563;
+      background-color: #232a3e;
+    }
+
+    .btn-purple {
+      background-color: var(--accent-secondary);
+      color: #fff;
+    }
+    .btn-purple:hover {
+      opacity: 0.92;
+    }
+
+    .btn-danger {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.25);
+    }
+
+    /* Painel Admin (Oculto para espectadores) */
+    #adminPanel {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: none;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    input[type="text"], select {
+      background-color: var(--bg-main);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      outline: none;
+      width: 100%;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .admin-bar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .firebase-warning {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 0.8rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* Área Principal (Multiview) */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 10px;
+      padding: 10px;
+      height: calc(100vh - 60px);
+      min-height: 520px;
+    }
+
+    main.hide-sidebar {
+      grid-template-columns: 1fr;
+    }
+
+    main.hide-sidebar .sidebar {
+      display: none;
+    }
+
+    .stage-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .media-frame-wrapper {
+      flex: 1;
+      position: relative;
+      background-color: #000;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 300px;
+    }
+
+    .media-frame-wrapper iframe,
+    .media-frame-wrapper video {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #000;
+    }
+
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .empty-state h2 {
+      color: var(--text);
+      font-size: 1.15rem;
+    }
+
+    /* Barra lateral (Webcam/Live Kick + Chat Kick) */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .side-box {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .side-box-header {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #kickCamBox {
+      height: 210px;
+      flex-shrink: 0;
+    }
+
+    #kickChatBox {
+      flex: 1;
+      min-height: 240px;
+    }
+
+    .side-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #000;
+    }
+
+    /* Layout alternativo: foco no chat */
+    main.chat-only #kickCamBox {
+      display: none;
+    }
+
+    /* Toast de feedback */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #1f2937;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+
+    /* Responsivo (celular) */
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .media-frame-wrapper {
+        aspect-ratio: 16 / 9;
+      }
+      #kickChatBox {
+        height: 420px;
+      }
+    }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" defer></script>
 </head>
 <body>
+
+  <!-- Cabeçalho -->
   <header>
-    <div><strong>CINETHAYLLY MULTIVIEW</strong> — <span id="channelLabel">thaylly</span></div>
-    <div id="roomBadge" class="badge">Sala: thaylly</div>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>CineThaylly</span>
+      <span id="roleBadge" class="badge badge-viewer">Espectador</span>
+      <div class="status-pill" title="Status da sincronização em tempo real">
+        <span id="syncDot" class="status-dot"></span>
+        <span id="syncText">Conectando...</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-secondary" id="toggleSidebarBtn" title="Mostrar ou ocultar barra lateral">
+        Esconder Chat
+      </button>
+      <button class="btn-secondary" id="togglePopupBtn" title="Abrir mídia atual em nova janela pop-up">
+        Abrir Pop-up
+      </button>
+      <button class="btn-primary" id="copyViewerLinkTopBtn" style="display:none;">
+        Copiar Link dos Espectadores
+      </button>
+    </div>
   </header>
 
-  <div class="bar">
-    <input id="mediaUrlInput" type="text" placeholder="Cole YouTube, Twitch, Vimeo, Dailymotion, Archive, .mp4/.m3u8 ou &lt;iframe&gt;" />
-    <button id="applyConfigBtn" type="button">Carregar mídia</button>
-    <button id="openExtBtn" class="sec" type="button">Abrir fora</button>
-    <button id="popupBtn" class="sec" type="button">Janela pop-up</button>
-    <button id="copyRoomBtn" class="sec" type="button">Copiar link da sala</button>
-  </div>
-
-  <main class="layout">
-    <section>
-      <div id="mediaFrame" class="frame-box">
-        <div class="placeholder">Cole uma URL ou código &lt;iframe&gt; para carregar no quadro.</div>
+  <!-- Painel Exclusivo do Administrador (Thaylly) -->
+  <section id="adminPanel">
+    <div class="admin-grid">
+      <div class="field">
+        <label for="mediaUrlInput">Link do YouTube, vídeo direto (.mp4) ou embed</label>
+        <input type="text" id="mediaUrlInput" placeholder="https://www.youtube.com/watch?v=..." />
       </div>
-      <p id="statusNote" class="note">Suporta YouTube (/embed/ com referrer compatível), Twitch, Vimeo, Dailymotion, Archive, vídeos diretos e fallback externo.</p>
-    </section>
 
-    <aside class="side">
-      <strong>Chat Kick (configuração)</strong>
-      <div id="chatFeed" class="chat-box">Vincule o aplicativo da Kick para exibir o chat aqui.</div>
-      <button id="kickAuthBtn" class="sec" type="button">Preparar vínculo Kick</button>
-      <small id="kickStatus" class="note">Client ID / Redirect URI pendentes de configuração pela Thaylly.</small>
+      <div class="field">
+        <label for="kickChannelInput">Canal da Kick (para Live e Chat)</label>
+        <input type="text" id="kickChannelInput" placeholder="ex: thaylly" />
+      </div>
+
+      <div class="field">
+        <label for="layoutSelect">Layout da sala para todos</label>
+        <select id="layoutSelect">
+          <option value="full">Vídeo + Live Kick + Chat</option>
+          <option value="chat-only">Vídeo + Chat Kick (sem mini player)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="admin-bar-actions">
+      <button class="btn-primary" id="updateRoomBtn">Atualizar para Todos</button>
+      <button class="btn-purple" id="copyViewerLinkBtn">Copiar Link Fixo dos Espectadores</button>
+      <button class="btn-danger" id="clearMediaBtn">Limpar Tela</button>
+    </div>
+
+    <div id="firebaseWarning" class="firebase-warning">
+      <strong>Atenção:</strong> As chaves do Firebase ainda não foram preenchidas no código. Enquanto isso, as alterações ficam salvas apenas no seu navegador. Cole seu <code>firebaseConfig</code> no código para ativar o tempo real para todos.
+    </div>
+  </section>
+
+  <!-- Palco Principal + Barra Lateral Kick -->
+  <main id="mainGrid">
+    <div class="stage-container">
+      <div class="media-frame-wrapper" id="mediaContainer">
+        <div class="empty-state" id="emptyState">
+          <h2>Aguardando a Thaylly iniciar a mídia...</h2>
+          <p>Assim que ela colocar um vídeo ou link no painel, a tela atualiza sozinha aqui.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="side-box" id="kickCamBox">
+        <div class="side-box-header">
+          <span>Live na Kick</span>
+          <span id="kickCamLabel">@thaylly</span>
+        </div>
+        <iframe id="kickPlayerFrame" allowfullscreen allow="autoplay; fullscreen"></iframe>
+      </div>
+
+      <div class="side-box" id="kickChatBox">
+        <div class="side-box-header">
+          <span>Chat ao Vivo (Kick)</span>
+          <a id="openKickExternal" href="#" target="_blank" style="color: var(--accent); text-decoration: none;">Abrir chat</a>
+        </div>
+        <iframe id="kickChatFrame"></iframe>
+      </div>
     </aside>
   </main>
 
-  <script>
-    const KICK_AUTH_URL = "https://id.kick.com/oauth/authorize";
-    const KICK_SCOPES = "user:read chat:write";
+  <div id="toast"></div>
 
+  <!-- Firebase SDK (compatível com HTML direto no GitHub Pages) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURAÇÃO DO FIREBASE (SUBSTITUA PELAS CHAVES DO SEU PROJETO)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "COLE_SUA_API_KEY_AQUI",
+      authDomain: "SEU_PROJETO.firebaseapp.com",
+      databaseURL: "https://SEU_PROJETO-default-rtdb.firebaseio.com",
+      projectId: "SEU_PROJETO",
+      storageBucket: "SEU_PROJETO.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:000000000000"
+    };
+
+    // Canal padrão da Kick (sem o @)
+    const DEFAULT_KICK_CHANNEL = "thaylly";
+
+    // =========================================================================
+    // 2. DETECÇÃO DE MODO: ADMIN vs ESPECTADOR
+    // =========================================================================
     const params = new URLSearchParams(window.location.search);
-    const sala = (params.get("sala") || "thaylly").trim();
-    document.getElementById("roomBadge").textContent = `Sala: ${sala}`;
-    document.getElementById("channelLabel").textContent = sala;
+    const isViewer = params.get("viewer") === "1" || params.get("modo") === "viewer";
+
+    const adminPanel = document.getElementById("adminPanel");
+    const roleBadge = document.getElementById("roleBadge");
+    const copyViewerLinkTopBtn = document.getElementById("copyViewerLinkTopBtn");
+    const syncDot = document.getElementById("syncDot");
+    const syncText = document.getElementById("syncText");
+    const firebaseWarning = document.getElementById("firebaseWarning");
 
     const mediaUrlInput = document.getElementById("mediaUrlInput");
-    const mediaFrame = document.getElementById("mediaFrame");
-    const statusNote = document.getElementById("statusNote");
-    const chatFeed = document.getElementById("chatFeed");
-    let currentUrl = "";
-    let hlsInstance = null;
+    const kickChannelInput = document.getElementById("kickChannelInput");
+    const layoutSelect = document.getElementById("layoutSelect");
+    const mediaContainer = document.getElementById("mediaContainer");
+    const mainGrid = document.getElementById("mainGrid");
 
-    function randomVerifier(len = 64) {
-      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
-      const arr = new Uint8Array(len);
-      crypto.getRandomValues(arr);
-      return Array.from(arr, (n) => chars[n % chars.length]).join("");
+    const kickPlayerFrame = document.getElementById("kickPlayerFrame");
+    const kickChatFrame = document.getElementById("kickChatFrame");
+    const kickCamLabel = document.getElementById("kickCamLabel");
+    const openKickExternal = document.getElementById("openKickExternal");
+
+    let currentState = {
+      mediaUrl: "",
+      kickChannel: DEFAULT_KICK_CHANNEL,
+      layout: "full"
+    };
+
+    // Configura visual conforme o modo
+    if (!isViewer) {
+      adminPanel.style.display = "block";
+      roleBadge.textContent = "Admin (Dona)";
+      roleBadge.className = "badge badge-admin";
+      copyViewerLinkTopBtn.style.display = "inline-flex";
+    } else {
+      adminPanel.style.display = "none";
+      roleBadge.textContent = "Espectador";
+      roleBadge.className = "badge badge-viewer";
     }
 
-    async function sha256Base64Url(str) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      const bytes = new Uint8Array(buf);
-      let bin = "";
-      for (const b of bytes) bin += String.fromCharCode(b);
-      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    // =========================================================================
+    // 3. FUNÇÕES AUXILIARES DE MÍDIA E UI
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
     }
 
-    function normalizeInputUrl(raw) {
-      let val = (raw || "").trim();
-      if (!val) return null;
-
-      const iframeMatch = val.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i);
-      if (iframeMatch && iframeMatch[1]) val = iframeMatch[1].trim();
-
-      if (/^(javascript|data|vbscript|file):/i.test(val)) return null;
-      if (val.startsWith("//")) val = "https:" + val;
-      if (!/^https?:\/\//i.test(val)) val = "https://" + val;
-
-      try {
-        const u = new URL(val);
-        return u.toString();
-      } catch {
-        return null;
-      }
+    function extractYouTubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
     }
 
-    function resolveEmbedUrl(rawUrl) {
-      try {
-        const u = new URL(rawUrl);
-        const host = u.hostname.replace(/^www\./, "").toLowerCase();
-        const hostParent = window.location.hostname || "localhost";
+    function renderMedia(url) {
+      mediaContainer.innerHTML = "";
 
-        if (host === "youtu.be" || host.endsWith("youtube.com") || host === "youtube-nocookie.com") {
-          let id = "";
-          if (host === "youtu.be") id = u.pathname.split("/").filter(Boolean)[0] || "";
-          else if (u.pathname === "/watch") id = u.searchParams.get("v") || "";
-          else if (u.pathname.startsWith("/embed/")) id = u.pathname.split("/embed/")[1]?.split("/")[0] || "";
-          else if (u.pathname.startsWith("/shorts/") || u.pathname.startsWith("/live/")) id = u.pathname.split("/")[2] || "";
-          id = id.replace(/[^a-zA-Z0-9_-]/g, "");
-          if (!id) return null;
-          const q = new URLSearchParams({ autoplay: "1", rel: "0" });
-          const start = parseInt(u.searchParams.get("t") || u.searchParams.get("start") || "0", 10);
-          if (start > 0) q.set("start", String(start));
-          return { src: `https://www.youtube.com/embed/${id}?${q.toString()}`, ref: "strict-origin-when-cross-origin", label: "YouTube Embed" };
-        }
-
-        if (host.endsWith("twitch.tv")) {
-          const parts = u.pathname.split("/").filter(Boolean);
-          if (parts[0] === "videos" && parts[1]) {
-            return { src: `https://player.twitch.tv/?video=${parts[1]}&parent=${hostParent}`, ref: "strict-origin-when-cross-origin", label: "Twitch VOD" };
-          }
-          if (parts[0]) {
-            return { src: `https://player.twitch.tv/?channel=${parts[0]}&parent=${hostParent}`, ref: "strict-origin-when-cross-origin", label: "Twitch Live" };
-          }
-        }
-
-        if (host.endsWith("vimeo.com")) {
-          const id = u.pathname.split("/").filter(Boolean).pop()?.replace(/\D/g, "");
-          if (id) return { src: `https://player.vimeo.com/video/${id}`, ref: "strict-origin-when-cross-origin", label: "Vimeo Embed" };
-        }
-
-        if (host.endsWith("dailymotion.com") || host === "dai.ly") {
-          const id = host === "dai.ly"
-            ? u.pathname.split("/").filter(Boolean)[0]
-            : u.pathname.split("/video/")[1]?.split("_")[0];
-          if (id) return { src: `https://geo.dailymotion.com/player.html?video=${id}`, ref: "strict-origin-when-cross-origin", label: "Dailymotion Embed" };
-        }
-
-        if (host.endsWith("archive.org") && u.pathname.startsWith("/details/")) {
-          const id = u.pathname.split("/details/")[1]?.split("/")[0];
-          if (id) return { src: `https://archive.org/embed/${id}`, ref: "strict-origin-when-cross-origin", label: "Internet Archive Embed" };
-        }
-
-        return null;
-      } catch {
-        return null;
-      }
-    }
-
-    function cleanupHls() {
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-    }
-
-    function renderMedia(rawInput) {
-      const cleanUrl = normalizeInputUrl(rawInput);
-      if (!cleanUrl) {
-        statusNote.textContent = "URL inválida ou bloqueada.";
-        return;
-      }
-      currentUrl = cleanUrl;
-      cleanupHls();
-
-      if (/\.m3u8(\?.*)?$/i.test(cleanUrl)) {
-        mediaFrame.innerHTML = `<video id="hlsVideo" controls autoplay playsinline></video>`;
-        const video = document.getElementById("hlsVideo");
-        if (video.canPlayType("application/vnd.apple.mpegurl")) {
-          video.src = cleanUrl;
-          statusNote.textContent = "Reproduzindo stream HLS (.m3u8) nativo.";
-        } else if (window.Hls && window.Hls.isSupported()) {
-          hlsInstance = new window.Hls();
-          hlsInstance.loadSource(cleanUrl);
-          hlsInstance.attachMedia(video);
-          statusNote.textContent = "Reproduzindo stream HLS (.m3u8) via hls.js.";
-        } else {
-          statusNote.textContent = "HLS não suportado neste quadro; use 'Abrir fora'.";
-        }
+      if (!url || !url.trim()) {
+        mediaContainer.innerHTML = `
+          <div class="empty-state">
+            <h2>Aguardando a Thaylly iniciar a mídia...</h2>
+            <p>Assim que ela colocar um vídeo ou link no painel, a tela atualiza sozinha aqui.</p>
+          </div>`;
         return;
       }
 
-      if (/\.(mp4|webm|ogg|ogv|m4v|mov)(\?.*)?$/i.test(cleanUrl)) {
-        mediaFrame.innerHTML = `<video src="${cleanUrl}" controls autoplay playsinline></video>`;
-        statusNote.textContent = "Reproduzindo arquivo de vídeo direto.";
+      const cleanUrl = url.trim();
+      const ytId = extractYouTubeId(cleanUrl);
+
+      if (ytId) {
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=0&rel=0&modestbranding=1`;
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+        iframe.allowFullscreen = true;
+        mediaContainer.appendChild(iframe);
         return;
       }
 
-      const embed = resolveEmbedUrl(cleanUrl);
-      if (embed) {
-        mediaFrame.innerHTML = `<iframe src="${embed.src}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="${embed.ref}" allowfullscreen></iframe>`;
-        statusNote.textContent = `Reproduzindo via ${embed.label}.`;
+      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(cleanUrl)) {
+        const video = document.createElement("video");
+        video.src = cleanUrl;
+        video.controls = true;
+        video.playsInline = true;
+        mediaContainer.appendChild(video);
         return;
       }
 
-      mediaFrame.innerHTML = `<iframe src="${cleanUrl}" allow="autoplay; fullscreen; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-      statusNote.textContent = "Tentativa genérica de iframe. Se ficar em branco ou recusado, use 'Abrir fora' ou 'Janela pop-up'.";
+      // Link/embed genérico
+      const iframe = document.createElement("iframe");
+      iframe.src = cleanUrl;
+      iframe.allow = "autoplay; fullscreen; encrypted-media";
+      iframe.allowFullscreen = true;
+      mediaContainer.appendChild(iframe);
     }
 
-    document.getElementById("applyConfigBtn").addEventListener("click", () => renderMedia(mediaUrlInput.value));
-    document.getElementById("openExtBtn").addEventListener("click", () => {
-      if (currentUrl) window.open(currentUrl, "_blank", "noopener,noreferrer");
+    function renderKick(channel) {
+      const cleanChannel = (channel || DEFAULT_KICK_CHANNEL).trim().replace(/^@/, "");
+      kickCamLabel.textContent = `@${cleanChannel}`;
+      openKickExternal.href = `https://kick.com/${cleanChannel}`;
+
+      const targetPlayer = `https://player.kick.com/${cleanChannel}`;
+      const targetChat = `https://kick.com/${cleanChannel}/chatroom`;
+
+      if (kickPlayerFrame.src !== targetPlayer) {
+        kickPlayerFrame.src = targetPlayer;
+      }
+      if (kickChatFrame.src !== targetChat) {
+        kickChatFrame.src = targetChat;
+      }
+    }
+
+    function applyState(state) {
+      currentState = {
+        mediaUrl: state.mediaUrl || "",
+        kickChannel: state.kickChannel || DEFAULT_KICK_CHANNEL,
+        layout: state.layout || "full"
+      };
+
+      renderMedia(currentState.mediaUrl);
+      renderKick(currentState.kickChannel);
+
+      if (currentState.layout === "chat-only") {
+        mainGrid.classList.add("chat-only");
+      } else {
+        mainGrid.classList.remove("chat-only");
+      }
+
+      // Mantém inputs do admin sincronizados
+      if (!isViewer) {
+        mediaUrlInput.value = currentState.mediaUrl;
+        kickChannelInput.value = currentState.kickChannel;
+        layoutSelect.value = currentState.layout;
+      }
+    }
+
+    function getViewerUrl() {
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?viewer=1`;
+    }
+
+    function copyViewerLink() {
+      const link = getViewerUrl();
+      navigator.clipboard.writeText(link).then(() => {
+        showToast("Link dos espectadores copiado!");
+      }).catch(() => {
+        prompt("Copie o link dos espectadores abaixo:", link);
+      });
+    }
+
+    // =========================================================================
+    // 4. CONEXÃO COM FIREBASE (TEMPO REAL)
+    // =========================================================================
+    const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("COLE_SUA_API_KEY");
+    let roomRef = null;
+
+    if (isFirebaseConfigured) {
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+      roomRef = db.ref("cinethaylly/sala");
+
+      roomRef.on("value", (snapshot) => {
+        const data = snapshot.val() || {};
+        syncDot.classList.add("online");
+        syncText.textContent = "Ao vivo";
+        applyState(data);
+      }, () => {
+        syncDot.classList.remove("online");
+        syncText.textContent = "Erro de conexão";
+      });
+    } else {
+      syncDot.classList.remove("online");
+      syncText.textContent = "Modo local";
+      if (!isViewer) {
+        firebaseWarning.style.display = "block";
+      }
+      const saved = JSON.parse(localStorage.getItem("cinethaylly_local_state") || "{}");
+      applyState(saved);
+    }
+
+    function saveState(newState) {
+      if (roomRef) {
+        roomRef.set(newState)
+          .then(() => showToast("Sala atualizada em tempo real!"))
+          .catch(() => showToast("Erro ao atualizar no Firebase."));
+      } else {
+        localStorage.setItem("cinethaylly_local_state", JSON.stringify(newState));
+        applyState(newState);
+        showToast("Atualizado localmente (configure o Firebase para tempo real).");
+      }
+    }
+
+    // =========================================================================
+    // 5. EVENTOS DOS BOTÕES
+    // =========================================================================
+    document.getElementById("updateRoomBtn")?.addEventListener("click", () => {
+      saveState({
+        mediaUrl: mediaUrlInput.value.trim(),
+        kickChannel: kickChannelInput.value.trim() || DEFAULT_KICK_CHANNEL,
+        layout: layoutSelect.value,
+        updatedAt: Date.now()
+      });
     });
-    document.getElementById("popupBtn").addEventListener("click", () => {
-      if (currentUrl) window.open(currentUrl, "cinethaylly_pop", "width=1100,height=650,noopener,noreferrer");
-    });
-    document.getElementById("copyRoomBtn").addEventListener("click", async () => {
-      const shareUrl = `${window.location.origin}${window.location.pathname}?sala=${encodeURIComponent(sala)}`;
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        statusNote.textContent = `Link copiado: ${shareUrl}`;
-      } catch {
-        statusNote.textContent = `Link da sala: ${shareUrl}`;
-      }
+
+    document.getElementById("clearMediaBtn")?.addEventListener("click", () => {
+      mediaUrlInput.value = "";
+      saveState({
+        mediaUrl: "",
+        kickChannel: kickChannelInput.value.trim() || DEFAULT_KICK_CHANNEL,
+        layout: layoutSelect.value,
+        updatedAt: Date.now()
+      });
     });
 
-    document.getElementById("kickAuthBtn").addEventListener("click", async () => {
-      const verifier = randomVerifier();
-      const challenge = await sha256Base64Url(verifier);
-      sessionStorage.setItem("kick_pkce_verifier", verifier);
-      chatFeed.textContent = `PKCE gerado (${challenge.slice(0, 12)}...). Configure o client_id e o redirect_uri limpo do GitHub Pages antes de redirecionar para ${KICK_AUTH_URL}.`;
+    document.getElementById("copyViewerLinkBtn")?.addEventListener("click", copyViewerLink);
+    document.getElementById("copyViewerLinkTopBtn")?.addEventListener("click", copyViewerLink);
+
+    document.getElementById("toggleSidebarBtn").addEventListener("click", (e) => {
+      mainGrid.classList.toggle("hide-sidebar");
+      e.currentTarget.textContent = mainGrid.classList.contains("hide-sidebar")
+        ? "Mostrar Chat"
+        : "Esconder Chat";
+    });
+
+    document.getElementById("togglePopupBtn").addEventListener("click", () => {
+      if (!currentState.mediaUrl) {
+        showToast("Nenhuma mídia carregada no momento.");
+        return;
+      }
+      window.open(currentState.mediaUrl, "CineThayllyMedia", "width=960,height=540,resizable=yes");
     });
   </script>
 </body>
