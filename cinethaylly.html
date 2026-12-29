@@ -3,475 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineThaylly — Multiview & Cinema</title>
+  <title>CineThaylly — Canal</title>
   <style>
     :root {
-      --bg-main: #0b0d12;
-      --bg-panel: #131722;
-      --bg-card: #1b2030;
-      --border: #2a3145;
-      --accent: #53fc18; /* Verde Kick */
-      --accent-hover: #42d410;
-      --accent-secondary: #8b5cf6;
+      --bg: #090b10;
+      --panel: #111520;
+      --card: #171c2b;
+      --border: #262e42;
+      --accent: #53fc18;
+      --purple: #8b5cf6;
       --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --danger: #ef4444;
+      --muted: #9ca3af;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
-    body {
-      background-color: var(--bg-main);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    /* Topo / Header */
     header {
-      background-color: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      height: 46px; background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.95rem; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+    .dot.on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .tag { font-size: 0.68rem; padding: 2px 7px; border-radius: 999px; background: rgba(139,92,246,.2); color: #ddd6fe; border: 1px solid rgba(139,92,246,.4); }
+    .tag.viewer { background: rgba(83,252,24,.14); color: var(--accent); border-color: rgba(83,252,24,.35); }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.1rem;
-      letter-spacing: 0.3px;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
-
-    .badge {
-      font-size: 0.72rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .badge-admin {
-      background: rgba(139, 92, 246, 0.2);
-      color: #c4b5fd;
-      border: 1px solid rgba(139, 92, 246, 0.4);
-    }
-
-    .badge-viewer {
-      background: rgba(83, 252, 24, 0.15);
-      color: var(--accent);
-      border: 1px solid rgba(83, 252, 24, 0.35);
-    }
-
-    .status-pill {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f59e0b;
-    }
-
-    .status-dot.online {
-      background: var(--accent);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Botões */
+    .actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     button {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      transition: all 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 6px; padding: 5px 10px; font-size: 0.78rem; font-weight: 600;
     }
+    button:hover { border-color: #4b5563; }
+    button.active-toggle { border-color: var(--accent); color: var(--accent); }
+    .btn-accent { background: var(--accent); color: #071003; border-color: var(--accent); }
+    .btn-purple { background: var(--purple); color: #fff; border-color: var(--purple); }
 
-    .btn-primary {
-      background-color: var(--accent);
-      color: #091105;
+    #adminBar {
+      display: none; background: var(--panel); border-bottom: 1px solid var(--border); padding: 8px 12px;
     }
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-    }
+    #adminBar.collapsed { display: none !important; }
+    .admin-row { display: grid; grid-template-columns: 1.8fr 0.9fr 1fr auto auto auto; gap: 6px; align-items: center; }
+    input, select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; width: 100%; }
+    .mini-note { font-size: 0.72rem; color: #fcd34d; margin-top: 5px; display: none; }
 
-    .btn-secondary {
-      background-color: var(--bg-card);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-secondary:hover {
-      border-color: #4b5563;
-      background-color: #232a3e;
-    }
+    main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 310px; gap: 8px; padding: 8px; }
+    main.no-side { grid-template-columns: 1fr; }
+    main.no-side aside { display: none; }
 
-    .btn-purple {
-      background-color: var(--accent-secondary);
-      color: #fff;
+    .stage {
+      min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center;
+      background: #000; border: 1px solid var(--border); border-radius: 10px; position: relative; overflow: hidden;
     }
-    .btn-purple:hover {
-      opacity: 0.92;
-    }
+    .stage iframe, .stage video.media-video { width: 100%; height: 100%; border: none; }
 
-    .btn-danger {
-      background-color: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+    .cam-overlay {
+      position: absolute; right: 14px; bottom: 14px; width: 230px; aspect-ratio: 16 / 9;
+      background: #0b0d12; border: 2px solid var(--accent); border-radius: 10px; overflow: hidden;
+      display: none; z-index: 20; box-shadow: 0 10px 25px rgba(0,0,0,.6); cursor: grab;
     }
-    .btn-danger:hover {
-      background-color: rgba(239, 68, 68, 0.25);
-    }
+    .cam-overlay.active { display: block; }
+    .cam-overlay video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 
-    /* Painel Admin (Oculto para espectadores) */
-    #adminPanel {
-      background-color: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
-      display: none;
-    }
+    .placeholder { text-align: center; padding: 20px; color: var(--muted); }
+    .placeholder h2 { color: var(--text); font-size: 1rem; margin-bottom: 4px; }
 
-    .admin-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      align-items: end;
-    }
+    aside { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+    .box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    .box-head { padding: 6px 10px; font-size: 0.75rem; color: var(--muted); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .cam { height: 185px; flex-shrink: 0; }
+    .chat { flex: 1; min-height: 0; }
+    .box iframe { width: 100%; height: 100%; border: none; background: #000; }
+    .chat-fallback { padding: 14px; font-size: 0.8rem; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
+    main.chat-only .cam { display: none; }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    input[type="text"], select {
-      background-color: var(--bg-main);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 0.88rem;
-      outline: none;
-      width: 100%;
-    }
-
-    input[type="text"]:focus, select:focus {
-      border-color: var(--accent);
-    }
-
-    .admin-bar-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-
-    .firebase-warning {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-      font-size: 0.8rem;
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-top: 10px;
-      display: none;
-    }
-
-    /* Área Principal (Multiview) */
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 10px;
-      padding: 10px;
-      height: calc(100vh - 60px);
-      min-height: 520px;
-    }
-
-    main.hide-sidebar {
-      grid-template-columns: 1fr;
-    }
-
-    main.hide-sidebar .sidebar {
-      display: none;
-    }
-
-    .stage-container {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-      min-height: 0;
-    }
-
-    .media-frame-wrapper {
-      flex: 1;
-      position: relative;
-      background-color: #000;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      min-height: 300px;
-    }
-
-    .media-frame-wrapper iframe,
-    .media-frame-wrapper video {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-      background: #000;
-    }
-
-    .empty-state {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      color: var(--text-muted);
-      gap: 8px;
-    }
-
-    .empty-state h2 {
-      color: var(--text);
-      font-size: 1.15rem;
-    }
-
-    /* Barra lateral (Webcam/Live Kick + Chat Kick) */
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 0;
-    }
-
-    .side-box {
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .side-box-header {
-      padding: 7px 12px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    #kickCamBox {
-      height: 210px;
-      flex-shrink: 0;
-    }
-
-    #kickChatBox {
-      flex: 1;
-      min-height: 240px;
-    }
-
-    .side-box iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      background: #000;
-    }
-
-    /* Layout alternativo: foco no chat */
-    main.chat-only #kickCamBox {
-      display: none;
-    }
-
-    /* Toast de feedback */
     #toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background-color: #1f2937;
-      color: #fff;
-      border: 1px solid var(--border);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 999;
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      background: #1f2937; color: #fff; border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 999px; font-size: 0.8rem; opacity: 0; pointer-events: none; transition: .2s; z-index: 99;
     }
+    #toast.show { opacity: 1; }
 
-    #toast.show {
-      opacity: 1;
-    }
-
-    /* Responsivo (celular) */
     @media (max-width: 900px) {
-      main {
-        grid-template-columns: 1fr;
-        height: auto;
-      }
-      .media-frame-wrapper {
-        aspect-ratio: 16 / 9;
-      }
-      #kickChatBox {
-        height: 420px;
-      }
+      body { overflow: auto; height: auto; }
+      main { grid-template-columns: 1fr; height: auto; }
+      .stage { aspect-ratio: 16 / 9; }
+      .cam-overlay { width: 130px; right: 8px; bottom: 8px; }
+      .chat { height: 260px; }
+      .admin-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-
-  <!-- Cabeçalho -->
   <header>
     <div class="brand">
-      <span class="brand-dot"></span>
+      <span id="syncDot" class="dot"></span>
       <span>CineThaylly</span>
-      <span id="roleBadge" class="badge badge-viewer">Espectador</span>
-      <div class="status-pill" title="Status da sincronização em tempo real">
-        <span id="syncDot" class="status-dot"></span>
-        <span id="syncText">Conectando...</span>
-      </div>
+      <span id="roleTag" class="tag viewer">Espectador</span>
+      <span id="syncLabel" style="font-size:0.75rem;color:var(--muted);">Local</span>
     </div>
-
-    <div class="header-actions">
-      <button class="btn-secondary" id="toggleSidebarBtn" title="Mostrar ou ocultar barra lateral">
-        Esconder Chat
-      </button>
-      <button class="btn-secondary" id="togglePopupBtn" title="Abrir mídia atual em nova janela pop-up">
-        Abrir Pop-up
-      </button>
-      <button class="btn-primary" id="copyViewerLinkTopBtn" style="display:none;">
-        Copiar Link dos Espectadores
-      </button>
+    <div class="actions">
+      <button id="toggleAdminBtn" style="display:none;">Painel</button>
+      <button id="camBtn" style="display:none;">Webcam</button>
+      <button id="micBtn" style="display:none;">Mic</button>
+      <button id="toggleSideBtn">Chat</button>
+      <button id="popupBtn">Pop-up</button>
+      <button id="copyTopBtn" class="btn-accent" style="display:none;">Copiar Link</button>
     </div>
   </header>
 
-  <!-- Painel Exclusivo do Administrador (Thaylly) -->
-  <section id="adminPanel">
-    <div class="admin-grid">
-      <div class="field">
-        <label for="mediaUrlInput">Link do YouTube, vídeo direto (.mp4) ou embed</label>
-        <input type="text" id="mediaUrlInput" placeholder="https://www.youtube.com/watch?v=..." />
-      </div>
-
-      <div class="field">
-        <label for="kickChannelInput">Canal da Kick (para Live e Chat)</label>
-        <input type="text" id="kickChannelInput" placeholder="ex: thaylly" />
-      </div>
-
-      <div class="field">
-        <label for="layoutSelect">Layout da sala para todos</label>
-        <select id="layoutSelect">
-          <option value="full">Vídeo + Live Kick + Chat</option>
-          <option value="chat-only">Vídeo + Chat Kick (sem mini player)</option>
-        </select>
-      </div>
+  <section id="adminBar">
+    <div class="admin-row">
+      <input id="mediaInput" type="text" placeholder="URL YouTube / .mp4 / embed" />
+      <input id="kickInput" type="text" placeholder="canal kick" />
+      <select id="layoutSelect">
+        <option value="full">Live + Chat</option>
+        <option value="chat-only">Só Chat</option>
+      </select>
+      <button id="publishBtn" class="btn-accent">Transmitir</button>
+      <button id="copyBtn" class="btn-purple">Link Viewer</button>
+      <button id="clearBtn">Limpar</button>
     </div>
-
-    <div class="admin-bar-actions">
-      <button class="btn-primary" id="updateRoomBtn">Atualizar para Todos</button>
-      <button class="btn-purple" id="copyViewerLinkBtn">Copiar Link Fixo dos Espectadores</button>
-      <button class="btn-danger" id="clearMediaBtn">Limpar Tela</button>
-    </div>
-
-    <div id="firebaseWarning" class="firebase-warning">
-      <strong>Atenção:</strong> As chaves do Firebase ainda não foram preenchidas no código. Enquanto isso, as alterações ficam salvas apenas no seu navegador. Cole seu <code>firebaseConfig</code> no código para ativar o tempo real para todos.
-    </div>
+    <div id="localNote" class="mini-note">Modo local ativo: preencha <code>firebaseConfig</code> no código para sincronizar entre abas/pessoas em tempo real.</div>
   </section>
 
-  <!-- Palco Principal + Barra Lateral Kick -->
   <main id="mainGrid">
-    <div class="stage-container">
-      <div class="media-frame-wrapper" id="mediaContainer">
-        <div class="empty-state" id="emptyState">
-          <h2>Aguardando a Thaylly iniciar a mídia...</h2>
-          <p>Assim que ela colocar um vídeo ou link no painel, a tela atualiza sozinha aqui.</p>
-        </div>
+    <section class="stage" id="stage">
+      <div class="placeholder">
+        <h2>Canal CineThaylly</h2>
+        <p>Aguardando transmissão da mídia...</p>
       </div>
-    </div>
-
-    <aside class="sidebar">
-      <div class="side-box" id="kickCamBox">
-        <div class="side-box-header">
-          <span>Live na Kick</span>
-          <span id="kickCamLabel">@thaylly</span>
-        </div>
-        <iframe id="kickPlayerFrame" allowfullscreen allow="autoplay; fullscreen"></iframe>
+      <div class="cam-overlay" id="camOverlay" title="Arraste para reposicionar">
+        <video id="localCamVideo" autoplay muted playsinline></video>
       </div>
+    </section>
 
-      <div class="side-box" id="kickChatBox">
-        <div class="side-box-header">
-          <span>Chat ao Vivo (Kick)</span>
-          <a id="openKickExternal" href="#" target="_blank" style="color: var(--accent); text-decoration: none;">Abrir chat</a>
+    <aside>
+      <div class="box cam">
+        <div class="box-head"><span>Kick (Só Webcam/Live)</span><span id="camUser">@thaylly</span></div>
+        <iframe id="kickPlayer" allowfullscreen allow="autoplay; fullscreen"></iframe>
+      </div>
+      <div class="box chat">
+        <div class="box-head">
+          <span>Chat Kick</span>
+          <a id="kickLink" href="https://kick.com/thaylly" target="_blank" style="color:var(--accent);text-decoration:none;">Abrir</a>
         </div>
-        <iframe id="kickChatFrame"></iframe>
+        <div class="chat-fallback">
+          <span>O chat da Kick bloqueia exibição direta limpa em alguns navegadores. Use o botão ao lado ou pop-up.</span>
+          <a id="kickChatBtn" href="https://kick.com/thaylly" target="_blank" style="color:#fff;background:#1f2937;padding:6px 10px;border-radius:6px;text-decoration:none;text-align:center;border:1px solid var(--border);">Abrir Chat da Kick</a>
+        </div>
       </div>
     </aside>
   </main>
 
+  <!-- Saída de áudio local do microfone (desligada por padrão para evitar eco) -->
+  <audio id="micMonitor" autoplay muted></audio>
   <div id="toast"></div>
 
-  <!-- Firebase SDK (compatível com HTML direto no GitHub Pages) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
   <script>
-    // =========================================================================
-    // 1. CONFIGURAÇÃO DO FIREBASE (SUBSTITUA PELAS CHAVES DO SEU PROJETO)
-    // =========================================================================
     const firebaseConfig = {
       apiKey: "COLE_SUA_API_KEY_AQUI",
       authDomain: "SEU_PROJETO.firebaseapp.com",
@@ -482,242 +173,251 @@
       appId: "1:000000000000:web:000000000000"
     };
 
-    // Canal padrão da Kick (sem o @)
-    const DEFAULT_KICK_CHANNEL = "thaylly";
-
-    // =========================================================================
-    // 2. DETECÇÃO DE MODO: ADMIN vs ESPECTADOR
-    // =========================================================================
-    const params = new URLSearchParams(window.location.search);
+    const DEFAULT_CHANNEL = "thaylly";
+    const params = new URLSearchParams(location.search);
     const isViewer = params.get("viewer") === "1" || params.get("modo") === "viewer";
+    const roomName = (params.get("sala") || DEFAULT_CHANNEL).replace(/[^a-zA-Z0-9_-]/g, "") || DEFAULT_CHANNEL;
 
-    const adminPanel = document.getElementById("adminPanel");
-    const roleBadge = document.getElementById("roleBadge");
-    const copyViewerLinkTopBtn = document.getElementById("copyViewerLinkTopBtn");
-    const syncDot = document.getElementById("syncDot");
-    const syncText = document.getElementById("syncText");
-    const firebaseWarning = document.getElementById("firebaseWarning");
-
-    const mediaUrlInput = document.getElementById("mediaUrlInput");
-    const kickChannelInput = document.getElementById("kickChannelInput");
-    const layoutSelect = document.getElementById("layoutSelect");
-    const mediaContainer = document.getElementById("mediaContainer");
+    const adminBar = document.getElementById("adminBar");
+    const roleTag = document.getElementById("roleTag");
+    const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+    const camBtn = document.getElementById("camBtn");
+    const micBtn = document.getElementById("micBtn");
+    const copyTopBtn = document.getElementById("copyTopBtn");
     const mainGrid = document.getElementById("mainGrid");
+    const stage = document.getElementById("stage");
+    const camOverlay = document.getElementById("camOverlay");
+    const localCamVideo = document.getElementById("localCamVideo");
+    const micMonitor = document.getElementById("micMonitor");
 
-    const kickPlayerFrame = document.getElementById("kickPlayerFrame");
-    const kickChatFrame = document.getElementById("kickChatFrame");
-    const kickCamLabel = document.getElementById("kickCamLabel");
-    const openKickExternal = document.getElementById("openKickExternal");
+    const mediaInput = document.getElementById("mediaInput");
+    const kickInput = document.getElementById("kickInput");
+    const layoutSelect = document.getElementById("layoutSelect");
 
-    let currentState = {
-      mediaUrl: "",
-      kickChannel: DEFAULT_KICK_CHANNEL,
-      layout: "full"
-    };
+    let state = { mediaUrl: "", kickChannel: roomName, layout: "full", startedAt: 0 };
+    let camStream = null;
+    let micStream = null;
 
-    // Configura visual conforme o modo
     if (!isViewer) {
-      adminPanel.style.display = "block";
-      roleBadge.textContent = "Admin (Dona)";
-      roleBadge.className = "badge badge-admin";
-      copyViewerLinkTopBtn.style.display = "inline-flex";
-    } else {
-      adminPanel.style.display = "none";
-      roleBadge.textContent = "Espectador";
-      roleBadge.className = "badge badge-viewer";
+      adminBar.style.display = "block";
+      toggleAdminBtn.style.display = "inline-block";
+      camBtn.style.display = "inline-block";
+      micBtn.style.display = "inline-block";
+      copyTopBtn.style.display = "inline-block";
+      roleTag.textContent = "Admin";
+      roleTag.className = "tag";
     }
 
-    // =========================================================================
-    // 3. FUNÇÕES AUXILIARES DE MÍDIA E UI
-    // =========================================================================
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2600);
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2400);
     }
 
-    function extractYouTubeId(url) {
-      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-      const match = url.match(regExp);
-      return match ? match[1] : null;
+    function ytId(url) {
+      const m = (url || "").match(/(?:youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
     }
 
-    function renderMedia(url) {
-      mediaContainer.innerHTML = "";
+    function renderStage(s) {
+      [...stage.children].forEach((el) => {
+        if (el !== camOverlay) el.remove();
+      });
 
-      if (!url || !url.trim()) {
-        mediaContainer.innerHTML = `
-          <div class="empty-state">
-            <h2>Aguardando a Thaylly iniciar a mídia...</h2>
-            <p>Assim que ela colocar um vídeo ou link no painel, a tela atualiza sozinha aqui.</p>
-          </div>`;
+      const url = (s.mediaUrl || "").trim();
+      if (!url) {
+        const ph = document.createElement("div");
+        ph.className = "placeholder";
+        ph.innerHTML = "<h2>Canal CineThaylly</h2><p>Aguardando transmissão da mídia...</p>";
+        stage.prepend(ph);
         return;
       }
 
-      const cleanUrl = url.trim();
-      const ytId = extractYouTubeId(cleanUrl);
+      const elapsed = s.startedAt ? Math.max(0, Math.floor((Date.now() - s.startedAt) / 1000)) : 0;
+      const id = ytId(url);
 
-      if (ytId) {
+      if (id) {
         const iframe = document.createElement("iframe");
-        iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=0&rel=0&modestbranding=1`;
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+        iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&start=${elapsed}&rel=0&modestbranding=1`;
+        iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
         iframe.allowFullscreen = true;
-        mediaContainer.appendChild(iframe);
+        stage.prepend(iframe);
         return;
       }
 
-      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(cleanUrl)) {
-        const video = document.createElement("video");
-        video.src = cleanUrl;
-        video.controls = true;
-        video.playsInline = true;
-        mediaContainer.appendChild(video);
+      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+        const v = document.createElement("video");
+        v.className = "media-video";
+        v.src = url;
+        v.controls = true;
+        v.autoplay = true;
+        v.muted = true;
+        v.playsInline = true;
+        v.addEventListener("loadedmetadata", () => {
+          if (elapsed > 0 && elapsed < v.duration) v.currentTime = elapsed;
+        });
+        stage.prepend(v);
         return;
       }
 
-      // Link/embed genérico
       const iframe = document.createElement("iframe");
-      iframe.src = cleanUrl;
+      iframe.src = url;
       iframe.allow = "autoplay; fullscreen; encrypted-media";
       iframe.allowFullscreen = true;
-      mediaContainer.appendChild(iframe);
+      stage.prepend(iframe);
     }
 
-    function renderKick(channel) {
-      const cleanChannel = (channel || DEFAULT_KICK_CHANNEL).trim().replace(/^@/, "");
-      kickCamLabel.textContent = `@${cleanChannel}`;
-      openKickExternal.href = `https://kick.com/${cleanChannel}`;
-
-      const targetPlayer = `https://player.kick.com/${cleanChannel}`;
-      const targetChat = `https://kick.com/${cleanChannel}/chatroom`;
-
-      if (kickPlayerFrame.src !== targetPlayer) {
-        kickPlayerFrame.src = targetPlayer;
-      }
-      if (kickChatFrame.src !== targetChat) {
-        kickChatFrame.src = targetChat;
-      }
+    function renderKick(ch) {
+      const clean = (ch || DEFAULT_CHANNEL).replace(/^@/, "").trim();
+      document.getElementById("camUser").textContent = `@${clean}`;
+      document.getElementById("kickLink").href = `https://kick.com/${clean}`;
+      document.getElementById("kickChatBtn").href = `https://kick.com/${clean}`;
+      const src = `https://player.kick.com/${clean}`;
+      const kp = document.getElementById("kickPlayer");
+      if (kp.src !== src) kp.src = src;
     }
 
-    function applyState(state) {
-      currentState = {
-        mediaUrl: state.mediaUrl || "",
-        kickChannel: state.kickChannel || DEFAULT_KICK_CHANNEL,
-        layout: state.layout || "full"
+    function applyState(next) {
+      state = {
+        mediaUrl: next.mediaUrl || "",
+        kickChannel: next.kickChannel || roomName,
+        layout: next.layout || "full",
+        startedAt: next.startedAt || 0
       };
-
-      renderMedia(currentState.mediaUrl);
-      renderKick(currentState.kickChannel);
-
-      if (currentState.layout === "chat-only") {
-        mainGrid.classList.add("chat-only");
-      } else {
-        mainGrid.classList.remove("chat-only");
-      }
-
-      // Mantém inputs do admin sincronizados
+      mainGrid.classList.toggle("chat-only", state.layout === "chat-only");
+      renderStage(state);
+      renderKick(state.kickChannel);
       if (!isViewer) {
-        mediaUrlInput.value = currentState.mediaUrl;
-        kickChannelInput.value = currentState.kickChannel;
-        layoutSelect.value = currentState.layout;
+        mediaInput.value = state.mediaUrl;
+        kickInput.value = state.kickChannel;
+        layoutSelect.value = state.layout;
       }
     }
 
-    function getViewerUrl() {
-      const base = window.location.origin + window.location.pathname;
-      return `${base}?viewer=1`;
-    }
-
-    function copyViewerLink() {
-      const link = getViewerUrl();
-      navigator.clipboard.writeText(link).then(() => {
-        showToast("Link dos espectadores copiado!");
-      }).catch(() => {
-        prompt("Copie o link dos espectadores abaixo:", link);
-      });
-    }
-
-    // =========================================================================
-    // 4. CONEXÃO COM FIREBASE (TEMPO REAL)
-    // =========================================================================
-    const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("COLE_SUA_API_KEY");
+    const fbReady = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("COLE_SUA_API_KEY");
     let roomRef = null;
 
-    if (isFirebaseConfigured) {
+    if (fbReady) {
       firebase.initializeApp(firebaseConfig);
-      const db = firebase.database();
-      roomRef = db.ref("cinethaylly/sala");
-
-      roomRef.on("value", (snapshot) => {
-        const data = snapshot.val() || {};
-        syncDot.classList.add("online");
-        syncText.textContent = "Ao vivo";
-        applyState(data);
-      }, () => {
-        syncDot.classList.remove("online");
-        syncText.textContent = "Erro de conexão";
+      roomRef = firebase.database().ref(`cinethaylly/rooms/${roomName}`);
+      roomRef.on("value", (snap) => {
+        document.getElementById("syncDot").classList.add("on");
+        document.getElementById("syncLabel").textContent = "Ao vivo";
+        applyState(snap.val() || {});
       });
     } else {
-      syncDot.classList.remove("online");
-      syncText.textContent = "Modo local";
-      if (!isViewer) {
-        firebaseWarning.style.display = "block";
-      }
-      const saved = JSON.parse(localStorage.getItem("cinethaylly_local_state") || "{}");
-      applyState(saved);
+      document.getElementById("syncLabel").textContent = "Local";
+      if (!isViewer) document.getElementById("localNote").style.display = "block";
+      applyState(JSON.parse(localStorage.getItem(`cine_${roomName}`) || "{}"));
     }
 
-    function saveState(newState) {
+    function save(next) {
       if (roomRef) {
-        roomRef.set(newState)
-          .then(() => showToast("Sala atualizada em tempo real!"))
-          .catch(() => showToast("Erro ao atualizar no Firebase."));
+        roomRef.set(next).then(() => toast("Canal atualizado!"));
       } else {
-        localStorage.setItem("cinethaylly_local_state", JSON.stringify(newState));
-        applyState(newState);
-        showToast("Atualizado localmente (configure o Firebase para tempo real).");
+        localStorage.setItem(`cine_${roomName}`, JSON.stringify(next));
+        applyState(next);
+        toast("Salvo localmente.");
       }
     }
 
-    // =========================================================================
-    // 5. EVENTOS DOS BOTÕES
-    // =========================================================================
-    document.getElementById("updateRoomBtn")?.addEventListener("click", () => {
-      saveState({
-        mediaUrl: mediaUrlInput.value.trim(),
-        kickChannel: kickChannelInput.value.trim() || DEFAULT_KICK_CHANNEL,
-        layout: layoutSelect.value,
-        updatedAt: Date.now()
-      });
-    });
+    function copyViewer() {
+      const url = `${location.origin}${location.pathname}?sala=${encodeURIComponent(roomName)}&viewer=1`;
+      navigator.clipboard.writeText(url).then(() => toast("Link do espectador copiado!")).catch(() => prompt("Copie:", url));
+    }
 
-    document.getElementById("clearMediaBtn")?.addEventListener("click", () => {
-      mediaUrlInput.value = "";
-      saveState({
-        mediaUrl: "",
-        kickChannel: kickChannelInput.value.trim() || DEFAULT_KICK_CHANNEL,
-        layout: layoutSelect.value,
-        updatedAt: Date.now()
-      });
-    });
-
-    document.getElementById("copyViewerLinkBtn")?.addEventListener("click", copyViewerLink);
-    document.getElementById("copyViewerLinkTopBtn")?.addEventListener("click", copyViewerLink);
-
-    document.getElementById("toggleSidebarBtn").addEventListener("click", (e) => {
-      mainGrid.classList.toggle("hide-sidebar");
-      e.currentTarget.textContent = mainGrid.classList.contains("hide-sidebar")
-        ? "Mostrar Chat"
-        : "Esconder Chat";
-    });
-
-    document.getElementById("togglePopupBtn").addEventListener("click", () => {
-      if (!currentState.mediaUrl) {
-        showToast("Nenhuma mídia carregada no momento.");
+    // Webcam local para compor a cena na página
+    camBtn.addEventListener("click", async () => {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+        localCamVideo.srcObject = null;
+        camOverlay.classList.remove("active");
+        camBtn.textContent = "Webcam";
+        camBtn.classList.remove("active-toggle");
+        toast("Webcam desligada.");
         return;
       }
-      window.open(currentState.mediaUrl, "CineThayllyMedia", "width=960,height=540,resizable=yes");
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        localCamVideo.srcObject = camStream;
+        camOverlay.classList.add("active");
+        camBtn.textContent = "Webcam ON";
+        camBtn.classList.add("active-toggle");
+        toast("Webcam ativada na página.");
+      } catch {
+        toast("Permissão de webcam negada.");
+      }
+    });
+
+    // Microfone da reação na página (sem retorno automático para evitar eco)
+    micBtn.addEventListener("click", async () => {
+      if (micStream) {
+        micStream.getTracks().forEach((t) => t.stop());
+        micStream = null;
+        micMonitor.srcObject = null;
+        micBtn.textContent = "Mic";
+        micBtn.classList.remove("active-toggle");
+        toast("Microfone desligado.");
+        return;
+      }
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: false
+        });
+        micMonitor.srcObject = micStream;
+        micBtn.textContent = "Mic ON";
+        micBtn.classList.add("active-toggle");
+        toast("Microfone ativo (capture pelo OBS com fone para evitar eco).");
+      } catch {
+        toast("Permissão de microfone negada.");
+      }
+    });
+
+    // Arrastar webcam dentro do palco
+    let dragging = false, offsetX = 0, offsetY = 0;
+    camOverlay.addEventListener("mousedown", (e) => {
+      dragging = true;
+      const r = camOverlay.getBoundingClientRect();
+      offsetX = e.clientX - r.left;
+      offsetY = e.clientY - r.top;
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!dragging) return;
+      const sr = stage.getBoundingClientRect();
+      const x = Math.max(0, Math.min(e.clientX - sr.left - offsetX, sr.width - camOverlay.offsetWidth));
+      const y = Math.max(0, Math.min(e.clientY - sr.top - offsetY, sr.height - camOverlay.offsetHeight));
+      camOverlay.style.left = `${x}px`;
+      camOverlay.style.top = `${y}px`;
+      camOverlay.style.right = "auto";
+      camOverlay.style.bottom = "auto";
+    });
+    window.addEventListener("mouseup", () => { dragging = false; });
+
+    document.getElementById("publishBtn")?.addEventListener("click", () => {
+      const newUrl = mediaInput.value.trim();
+      save({
+        mediaUrl: newUrl,
+        kickChannel: (kickInput.value.trim() || roomName).replace(/^@/, ""),
+        layout: layoutSelect.value,
+        startedAt: newUrl ? Date.now() : 0
+      });
+    });
+
+    document.getElementById("clearBtn")?.addEventListener("click", () => {
+      save({ mediaUrl: "", kickChannel: state.kickChannel, layout: state.layout, startedAt: 0 });
+    });
+
+    document.getElementById("copyBtn")?.addEventListener("click", copyViewer);
+    copyTopBtn.addEventListener("click", copyViewer);
+
+    toggleAdminBtn.addEventListener("click", () => adminBar.classList.toggle("collapsed"));
+    document.getElementById("toggleSideBtn").addEventListener("click", () => mainGrid.classList.toggle("no-side"));
+    document.getElementById("popupBtn").addEventListener("click", () => {
+      if (!state.mediaUrl) return toast("Sem mídia ativa.");
+      window.open(state.mediaUrl, "CinePopup", "width=960,height=540");
     });
   </script>
 </body>
